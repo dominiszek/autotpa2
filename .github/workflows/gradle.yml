@@ -33,3 +33,4 @@ jobs:
           name: AutoTPA-1.21.11
           path: build/libs/autotpa-*.jar
           if-no-files-found: error
+
