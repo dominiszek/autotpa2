@@ -1,3 +1,4 @@
+
 package pl.example.autotpa;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -13,14 +14,17 @@ public class TeleportAlert {
 
     // ====== USTAWIENIA ======
     // true = własny głos z pliku assets/autotpa/sounds/teleported.ogg
-    // false = wbudowany dźwięk Minecrafta (działa od razu)
+    // false = wbudowany dźwięk Minecrafta
     public static final boolean USE_CUSTOM_SOUND = true;
+
     // Skok pozycji (w blokach) w jednym ticku, od którego uznajemy to za teleport
     public static final double MIN_JUMP_BLOCKS = 10.0;
-    // Odstęp między alertami (ticki), żeby nie dzwoniło w kółko
+
+    // Odstęp między alertami (ticki)
     public static final int COOLDOWN_TICKS = 40;
 
-    private static final SoundEvent CUSTOM = SoundEvent.of(Identifier.of("autotpa", "teleported"));
+    private static final SoundEvent CUSTOM =
+            SoundEvent.of(Identifier.of("autotpa", "teleported"));
 
     private static Vec3d lastPos = null;
     private static Object lastWorld = null;
@@ -33,28 +37,46 @@ public class TeleportAlert {
                 lastWorld = null;
                 return;
             }
-            if (cooldown > 0) cooldown--;
 
-            Vec3d pos = client.player.getPos();
-            // Zmiana świata/wymiaru (portal, wejście na serwer) - nie liczymy jako teleport
+            if (cooldown > 0) {
+                cooldown--;
+            }
+
+            Vec3d pos = client.player.getEntityPos();
+
+            // Zmiana świata/wymiaru - nie liczymy jako teleport
             if (lastWorld != client.world) {
                 lastWorld = client.world;
                 lastPos = pos;
                 return;
             }
 
-            if (lastPos != null && cooldown == 0 && client.player.isAlive()
+            if (lastPos != null
+                    && cooldown == 0
+                    && client.player.isAlive()
                     && pos.distanceTo(lastPos) >= MIN_JUMP_BLOCKS) {
+
                 alert(client);
                 cooldown = COOLDOWN_TICKS;
             }
+
             lastPos = pos;
         });
     }
 
     private static void alert(MinecraftClient client) {
-        SoundEvent sound = USE_CUSTOM_SOUND ? CUSTOM : SoundEvents.ENTITY_PLAYER_LEVELUP;
-        client.getSoundManager().play(PositionedSoundInstance.master(sound, 1.0f));
-        client.inGameHud.setOverlayMessage(Text.literal("Zostałeś tepnięty!"), false);
+        SoundEvent sound = USE_CUSTOM_SOUND
+                ? CUSTOM
+                : SoundEvents.ENTITY_PLAYER_LEVELUP;
+
+        client.getSoundManager().play(
+                PositionedSoundInstance.ui(sound, 1.0f)
+        );
+
+        client.inGameHud.setOverlayMessage(
+                Text.literal("Zostałeś tepnięty!"),
+                false
+        );
     }
 }
+
